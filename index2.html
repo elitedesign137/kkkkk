@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو اختبارات الأحياء — ثاني ثانوي مسارات (8 دروس)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['IBM Plex Sans Arabic', 'Cairo', 'sans-serif'],
+            display: ['Cairo', 'IBM Plex Sans Arabic', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      header, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .question-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f5f4ef] text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+  <!-- الشريط العلوي الثابت -->
+  <header class="sticky top-0 z-30 border-b border-slate-300/80 bg-[#fbfaf6]/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+    <div class="mx-auto max-w-7xl px-3 py-3 sm:px-6">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display text-lg font-black text-slate-900 dark:text-white sm:text-2xl">
+              استوديو اختبارات الأحياء — ثاني ثانوي (مسارات)
+            </h1>
+            <span class="rounded-full bg-teal-800 px-2.5 py-0.5 text-xs font-bold text-white">8 دروس</span>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+            شوكيات الجلد • اللافقاريات الحبلية • الأسماك • البرمائيات • الزواحف • الطيور • خصائص الثدييات • تنوع الثدييات
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 no-print">
+          <button id="themeToggleBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+            الوضع الليلي
+          </button>
+          <button id="printResultBtn" type="button" class="rounded-xl border border-teal-800 bg-teal-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-900">
+            طباعة / تصدير النتيجة
+          </button>
+          <button id="resetAllBtn" type="button" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
+            إعادة ضبط الكل
+          </button>
+        </div>
+      </div>
+
+      <!-- لوحة المتابعة الحية -->
+      <section class="mt-3 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-4">
+        <div class="rounded-xl bg-[#f5f4ef] px-3 py-2 dark:bg-slate-800/70">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الدرجة المحققة</div>
+          <div id="statScore" class="mt-0.5 font-display text-lg font-black text-teal-800 dark:text-teal-300">0 / 0</div>
+        </div>
+        <div class="rounded-xl bg-[#f5f4ef] px-3 py-2 dark:bg-slate-800/70">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">نسبة الإتقان</div>
+          <div id="statPercent" class="mt-0.5 font-display text-lg font-black text-slate-900 dark:text-white">0%</div>
+        </div>
+        <div class="rounded-xl bg-[#f5f4ef] px-3 py-2 dark:bg-slate-800/70">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الأسئلة المجابة</div>
+          <div id="statAnswered" class="mt-0.5 font-display text-lg font-black text-slate-900 dark:text-white">0 / 0</div>
+        </div>
+        <div class="rounded-xl bg-[#f5f4ef] px-3 py-2 dark:bg-slate-800/70">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">تحتاج إعادة مراجعة</div>
+          <div id="statReview" class="mt-0.5 font-display text-lg font-black text-amber-700 dark:text-amber-300">0</div>
+        </div>
+        <div class="col-span-2 sm:col-span-4">
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div id="progressBar" class="h-full rounded-full bg-teal-700 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- فلاتر الدروس والأنماط -->
+      <div class="mt-3 space-y-2 no-print">
+        <div id="lessonChips" class="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5"></div>
+        <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="typeFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-teal-700 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+              <option value="all">كل أنماط الأسئلة</option>
+              <option value="mcq">اختيار من متعدد (MCQ)</option>
+              <option value="tf">صح أو خطأ (TF)</option>
+              <option value="compare">مقارنة / مطابقة</option>
+              <option value="recall">تثبيت الحفظ / مقالي قصير</option>
+            </select>
+
+            <button id="importantOnlyBtn" type="button" aria-pressed="false" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
+              [تحصيلي] و[مهم] فقط
+            </button>
+
+            <button id="reviewOnlyBtn" type="button" aria-pressed="false" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900 transition hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+              مراجعة الأخطاء / أحتاج أعيدها
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="ابحث في الأسئلة أو المصطلحات..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none sm:w-64 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+            <div class="inline-flex rounded-xl border border-slate-300 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800">
+              <button id="modeAllBtn" type="button" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white dark:bg-teal-700">عرض الكل</button>
+              <button id="modeStepBtn" type="button" class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">سؤال بسؤال</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="mx-auto max-w-5xl px-3 py-6 sm:px-6">
+    <div id="resultsSummary" class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600 dark:text-slate-300"></div>
+    <div id="questionsContainer" class="space-y-4"></div>
+    <div id="stepNav" class="mt-6 hidden items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 no-print">
+      <button id="prevQBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">السابق</button>
+      <div id="stepCounter" class="font-display text-sm font-extrabold text-slate-800 dark:text-slate-200"></div>
+      <button id="nextQBtn" type="button" class="rounded-xl bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-900 disabled:opacity-40">التالي</button>
+    </div>
+  </main>
+
+  <!-- إشعار عائم -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 opacity-0 transition-opacity duration-300">
+    <div class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-lg"></div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // بيانات الدروس الثمانية وبنك الأسئلة (64 سؤالاً متنوعاً)
+    // =====================================================================
+    const LESSONS = [
+      { id: 'all', label: 'كل الدروس (8)' },
+      { id: 'echinoderms', label: '1. شوكيات الجلد' },
+      { id: 'chordates', label: '2. اللافقاريات الحبلية' },
+      { id: 'fish', label: '3. الأسماك' },
+      { id: 'amphibians', label: '4. البرمائيات' },
+      { id: 'reptiles', label: '5. الزواحف' },
+      { id: 'birds', label: '6. الطيور' },
+      { id: 'mammal-traits', label: '7. خصائص الثدييات' },
+      { id: 'mammal-diversity', label: '8. تنوع الثدييات' }
+    ];
+
+    const QUESTIONS = [
+      // 1. شوكيات الجلد (8 أسئلة)
+      { id: 'q01', lesson: 'echinoderms', type: 'mcq', tag: 'تحصيلي', q: 'ما نوع التناظر في شوكيات الجلد عند مقارنة الطور اليرقي بالطور البالغ؟', options: ['شعاعي في اليرقة وجانبي في البالغ', 'جانبي في اليرقة وشعاعي في البالغ', 'جانبي في كليهما', 'شعاعي في كليهما'], answer: 1, explain: 'يرقة شوكيات الجلد ذات تناظر جانبي، بينما تكتسب الأفراد البالغة تناظراً شعاعياً.' },
+      { id: 'q02', lesson: 'echinoderms', type: 'mcq', tag: 'مهم', q: 'ما الشرط الأساسي لحدوث التجديد في ذراع منفصلة لنجم البحر؟', options: ['انفصال الذراع عند المفصل فقط', 'بقاء جزء من القرص المركزي متصلاً بالذراع', 'وجودها في المياه العذبة', 'اكتمال الجهاز العصبي في الذراع'], answer: 1, explain: 'ذراع نجم البحر وحدها لا تتجدد إلى فرد كامل ما لم يبقَ معها جزء من القرص المركزي.' },
+      { id: 'q03', lesson: 'echinoderms', type: 'mcq', tag: 'مهم', q: 'مما يتكون الهيكل الداخلي في شوكيات الجلد؟', options: ['كيتين صلب', 'صفائح من كربونات الكالسيوم', 'غضروف شفاف', 'سيليكا بحرية'], answer: 1, explain: 'يمتلك أفراد شوكيات الجلد هيكلاً داخلياً مكوناً من صفائح كربونات الكالسيوم تتصل به أشواك.' },
+      { id: 'q04', lesson: 'echinoderms', type: 'mcq', tag: 'تحصيلي', q: 'ما المسار الصحيح لدخول الماء في الجهاز الوعائي المائي؟', options: ['قناة حلقية ← مصفاة ← أقدام أنبوبية', 'مصفاة ← قناة حجرية ← قناة حلقية ← قنوات شعاعية ← أقدام أنبوبية', 'أقدام أنبوبية ← قناة حجرية ← مصفاة', 'مصفاة ← قنوات شعاعية ← قناة حلقية'], answer: 1, explain: 'يبدأ مسار الماء من المصفاة ثم القناة الحجرية فالحلقية ثم الشعاعية وصولاً للأقدام الأنبوبية.' },
+      { id: 'q05', lesson: 'echinoderms', type: 'tf', tag: 'مهم', q: 'تُعدّ شوكيات الجلد من الحيوانات بدائية الفم لأنها بحرية.', answer: false, explain: 'خطأ؛ شوكيات الجلد من الحيوانات ثانوية الفم (يتكون الفم من فتحة أخرى غير فتحة الجاسترولة الأولى).' },
+      { id: 'q06', lesson: 'echinoderms', type: 'compare', tag: 'مهم', q: 'قارن بين اللواقط القدمية والشجرة التنفسية في شوكيات الجلد: أي ربط صحيح؟', options: ['اللواقط القدمية للتنفس، والشجرة التنفسية لحماية السطح', 'اللواقط القدمية لحماية الجسم وتنظيفه، والشجرة التنفسية لتبادل الغازات (كما في خيار البحر)', 'كلاهما لتخزين الغذاء فقط', 'اللواقط القدمية للحركة فقط'], answer: 1, explain: 'اللواقط القدمية تراكيب صغيرة تشبه الملاقط لتنظيف وحماية السطح، بينما الشجرة التنفسية تساعد في تبادل الغازات.' },
+      { id: 'q07', lesson: 'echinoderms', type: 'recall', tag: 'مهم', q: 'اذكر تفرعات الجهاز الوعائي المائي الأربعة في شوكيات الجلد.', modelAnswer: 'الحركة (دفع الأقدام الأنبوبية بضغط الماء)، التغذية (الإمساك بالفرائس وتوجيهها)، التنفس، والإخراج.', explain: 'فصل تفرعات الجهاز الوعائي المائي يثبّت شموليته الوظيفية.' },
+      { id: 'q08', lesson: 'echinoderms', type: 'recall', tag: 'تحصيلي', q: 'ما وظيفة الأقدام الأنبوبية في شوكيات الجلد؟', modelAnswer: 'الحركة والالتصاق بالصخور، الإمساك بالفرائس وفتح الصدفيات، والمساعدة في التنفس.', explain: 'الأقدام الأنبوبية أداة متعددة الوظائف في شوكيات الجلد.' },
+
+      // 2. اللافقاريات الحبلية (7 أسئلة)
+      { id: 'q09', lesson: 'chordates', type: 'mcq', tag: 'تحصيلي', q: 'ما الوظيفة الأساسية للذيل خلف الشرجي في اللافقاريات الحبلية؟', options: ['إخراج الفضلات النيتروجينية', 'الدفع والحركة والتوازن في الماء', 'ترشيح العوالق الغذائية', 'تخزين الدهون'], answer: 1, explain: 'الذيل خلف الشرجي امتداد عضلي يسهم في الدفع والحركة والتوازن في الماء.' },
+      { id: 'q10', lesson: 'chordates', type: 'compare', tag: 'تحصيلي', q: 'قارن بين السهيمات والكيسيات عند الوصول إلى مرحلة البلوغ:', options: ['السهيمات تحتفظ بالصفات الأربع، والكيسيات تفقد الذيل والحبل الظهري وتبقى جالسة', 'الكيسيات تحتفظ بالصفات الأربع، والسهيمات تفقدها', 'كلاهما يفقد الحبل العصبي عند البلوغ', 'لا يوجد فرق بينهما'], answer: 0, explain: 'السهيم (السهيمات) يحتفظ بالصفات الأربع طوال حياته، أما الكيسيات (بخاخات الماء) فتفقد الذيل والحبل الظهري عند البلوغ.' },
+      { id: 'q11', lesson: 'chordates', type: 'mcq', tag: 'مهم', q: 'كيف تحصل اللافقاريات الحبلية على غذائها غالباً؟', options: ['بالتغذية الترشيحية عبر البلعوم والشقوق البلعومية', 'بالافتراس المباشر بأنياب حادة', 'بالامتصاص الجلدي فقط', 'بالبناء الضوئي'], answer: 0, explain: 'يدخل الماء عبر الفم وتُحجز دقائق الغذاء في البلعوم ثم يخرج الماء عبر الشقوق البلعومية.' },
+      { id: 'q12', lesson: 'chordates', type: 'tf', tag: 'مهم', q: 'يتطور الحبل العصبي الظهري الأنبوبي ليكوّن الجهاز العصبي المركزي (الدماغ والحبل الشوكي).', answer: true, explain: 'صحيح؛ يقع أعلى الحبل الظهري ويكوّن الجهاز العصبي المركزي.' },
+      { id: 'q13', lesson: 'chordates', type: 'recall', tag: 'مهم', q: 'عدد الصفات الحبلية الأربع الأساسية.', modelAnswer: '1) الحبل الظهري، 2) الحبل العصبي الظهري الأنبوبي، 3) الشقوق/الجيوب البلعومية، 4) الذيل خلف الشرجي.', explain: 'تظهر هذه الصفات في مرحلة ما من حياة جميع الحبليات.' },
+      { id: 'q14', lesson: 'chordates', type: 'mcq', tag: 'مهم', q: 'ما نوع الإخصاب السائد في اللافقاريات الحبلية؟', options: ['إخصاب داخلي فقط', 'إخصاب خارجي في الماء', 'تكاثر لاجنسي بالانشطار', 'إخصاب ذاتي'], answer: 1, explain: 'الإخصاب في اللافقاريات الحبلية خارجي غالباً في البيئة البحرية.' },
+      { id: 'q15', lesson: 'chordates', type: 'tf', tag: 'تحصيلي', q: 'تحتفظ الكيسيات البالغة (بخاخات الماء) بالحبل الظهري والذيل خلف الشرجي.', answer: false, explain: 'خطأ؛ الكيسيات تفقد الذيل والحبل الظهري عند البلوغ وتعيش جالسة.' },
+
+      // 3. الأسماك (9 أسئلة)
+      { id: 'q16', lesson: 'fish', type: 'mcq', tag: 'تحصيلي', q: 'ما أهمية العرف العصبي في الأسماك؟', options: ['تخزين الأكسجين في الذيل', 'تكوين أجزاء الرأس وأعضاء الحس والجمجمة', 'إنتاج القشور القرصية', 'تنظيم ضغط الدم في المثانة'], answer: 1, explain: 'العرف العصبي مجموعة خلايا تتكون من الحبل العصبي وتشارك في بناء أجزاء الرأس وأعضاء الحس والجمجمة.' },
+      { id: 'q17', lesson: 'fish', type: 'mcq', tag: 'تحصيلي', q: 'من أين تطورت الفكوك في الأسماك الفكية؟', options: ['من صفائح كربونات الكالسيوم', 'من الأقواس الخيشومية الأمامية', 'من الزعانف الصدرية', 'من الحبل الظهري'], answer: 1, explain: 'تحوّرت الأقواس الخيشومية الأمامية وتطورت لتكوين الفكوك.' },
+      { id: 'q18', lesson: 'fish', type: 'mcq', tag: 'تحصيلي', q: 'أي تركيب يساعد الأسماك العظمية على التحكم في عمق غوصها دون بذل جهد مستمر؟', options: ['الخط الجانبي', 'مثانة العوم', 'المذرق', 'اللواقط القدمية'], answer: 1, explain: 'مثانة العوم كيس غازي يضبط كثافة السمكة وعمقها في الماء.' },
+      { id: 'q19', lesson: 'fish', type: 'compare', tag: 'مهم', q: 'قارن بين الأسماك الغضروفية والأسماك العظمية:', options: ['العظمية لها غطاء خيشومي ومثانة عوم، والغضروفية شقوقها مكشوفة وتفتقر لمثانة العوم', 'الغضروفية لها غطاء خيشومي ومثانة عوم', 'كلاهما يفتقر للفكوك', 'العظمية تتنفس بالرئتين فقط'], answer: 0, explain: 'الغطاء الخيشومي ومثانة العوم من أبرز الفروق المميزة للأسماك العظمية.' },
+      { id: 'q20', lesson: 'fish', type: 'mcq', tag: 'تحصيلي', q: 'ما الآلية التي تمكّن خياشيم الأسماك من استخلاص نحو 85% من الأكسجين؟', options: ['التدفق المتوازي', 'التدفق المعاكس للدم والماء', 'الانتشار عبر الجلد فقط', 'التنفس الكيسي'], answer: 1, explain: 'التدفق المعاكس يحافظ على تدرج تركيز الأكسجين بين الماء والدم على طول الخيشوم.' },
+      { id: 'q21', lesson: 'fish', type: 'mcq', tag: 'مهم', q: 'ما وصف القلب والدورة الدموية في الأسماك؟', options: ['حجرتان ودورة مغلقة مفردة', '3 حجرات ودورة مزدوجة', '4 حجرات ودورة مفتوحة', 'حجرة واحدة ودورة مفردة'], answer: 0, explain: 'قلب الأسماك من حجرتين (أذين وبطين) ودورتها الدموية مغلقة ومفردة.' },
+      { id: 'q22', lesson: 'fish', type: 'recall', tag: 'تحصيلي', q: 'اذكر أنواع القشور الأربعة في الأسماك مع مثال مختصر.', modelAnswer: 'القرصية (ملساء/مرنة)، المشطية (حواف مسننة)، الصفائحية/المعينية (سميكة وصلبة)، التركيبية/الدرعية (تشبه الأسنان الدقيقة كالقرش).', explain: 'التمييز بين أنواع القشور الأربعة من الأسئلة المتكررة في التحصيلي.' },
+      { id: 'q23', lesson: 'fish', type: 'tf', tag: 'مهم', q: 'تُعدّ الأسماك اللافكية (مثل الجلكي) من الأسماك ذات الفكوك والزعانف المزدوجة.', answer: false, explain: 'خطأ؛ الأسماك اللافكية بلا فكوك ولا قشور ولا زعانف مزدوجة.' },
+      { id: 'q24', lesson: 'fish', type: 'mcq', tag: 'مهم', q: 'ما وظيفة الزعانف في الأسماك؟', options: ['إنتاج الصوت فقط', 'التوازن والتوجيه والدفع أثناء السباحة', 'هضم السليلوز', 'تخزين البول'], answer: 1, explain: 'الزعانف المفردة والمزدوجة تحقق الاتزان والتوجيه والدفع.' },
+
+      // 4. البرمائيات (7 أسئلة)
+      { id: 'q25', lesson: 'amphibians', type: 'compare', tag: 'تحصيلي', q: 'قارن بين تنفس البرمائيات في طور اليرقة والطور البالغ:', options: ['يرقة: خياشيم | بالغ: رئة + جلد رطب + بطانة الفم', 'يرقة: رئة | بالغ: خياشيم فقط', 'كلاهما يتنفس بالخياشيم', 'كلاهما يتنفس بالرئة فقط'], answer: 0, explain: 'يتغير عضو التنفس مع التحول الشكلي من الماء إلى اليابسة.' },
+      { id: 'q26', lesson: 'amphibians', type: 'mcq', tag: 'تحصيلي', q: 'أي مثال يمثل رتبة البرمائيات عديمة الأطراف؟', options: ['العلجوم', 'السلمندر', 'السيسيليا', 'الضفدع'], answer: 2, explain: 'السيسيليا برمائيات دودية الشكل عديمة الأطراف.' },
+      { id: 'q27', lesson: 'amphibians', type: 'mcq', tag: 'تحصيلي', q: 'ما وظيفة الغشاء الرامش في عين الضفدع؟', options: ['إفراز الدموع السامة', 'جفن شفاف يحمي العين من الماء والجفاف مع إبقاء الرؤية', 'تكبير الأصوات', 'التقاط الفرائس'], answer: 1, explain: 'الغشاء الرامش يحمي العين أثناء الغوص وعلى اليابسة دون حجب الرؤية.' },
+      { id: 'q28', lesson: 'amphibians', type: 'mcq', tag: 'مهم', q: 'ما ناتج الإخراج الرئيسي في يرقات البرمائيات المائية؟', options: ['حمض البوليك الصلب', 'الأمونيا', 'اليوريا الجافة', 'كربونات الكالسيوم'], answer: 1, explain: 'تطرح اليرقات المائية الأمونيا لوفرة الماء حولها.' },
+      { id: 'q29', lesson: 'amphibians', type: 'mcq', tag: 'مهم', q: 'مما يتكون قلب البرمائيات وما نوع دورتها الدموية؟', options: ['حجرتان / مفردة', '3 حجرات / مزدوجة', '4 حجرات / مفتوحة', '3 حجرات / مفردة'], answer: 1, explain: 'قلب البرمائيات من 3 حجرات (أذينان وبطين) ودورتها مغلقة مزدوجة.' },
+      { id: 'q30', lesson: 'amphibians', type: 'tf', tag: 'مهم', q: 'طور اليرقة (أبو ذنيبة) في البرمائيات غالباً آكل أعشاب، بينما البالغ آكل لحوم.', answer: true, explain: 'صحيح؛ يرافق التحول الشكلي تغير في نمط التغذية.' },
+      { id: 'q31', lesson: 'amphibians', type: 'recall', tag: 'مهم', q: 'ما وظيفة غشاء الطبلة في البرمائيات؟', modelAnswer: 'تضخيم ونقل الأصوات إلى الأذن الداخلية للتكيف مع السمع في الهواء.', explain: 'غشاء الطبلة تكيف مهم للسمع خارج الماء.' },
+
+      // 5. الزواحف (8 أسئلة)
+      { id: 'q32', lesson: 'reptiles', type: 'mcq', tag: 'تحصيلي', q: 'ما الاستثناء المعروف في عدد حجرات قلب الزواحف؟', options: ['السلحفاة لها حجرتان', 'التمساح يمتلك قلباً من 4 حجرات', 'الأفعى لها حجرة واحدة', 'الضب له 5 حجرات'], answer: 1, explain: 'القاعدة العامة في الزواحف 3 حجرات، والاستثناء التمساح بـ 4 حجرات.' },
+      { id: 'q33', lesson: 'reptiles', type: 'mcq', tag: 'تحصيلي', q: 'لماذا يُعدّ إخراج الزواحف لحمض البوليك شبه الصلب تكيفاً مهماً للعيش على اليابسة؟', options: ['لأنه يرفع حرارة الجسم', 'لأنه يقلل فقدان الماء إلى أدنى حد ممكن', 'لأنه يذيب القشور', 'لأنه يسهل الطيران'], answer: 1, explain: 'حمض البوليك شبه الصلب يحفظ الماء في البيئات الجافة.' },
+      { id: 'q34', lesson: 'reptiles', type: 'mcq', tag: 'تحصيلي', q: 'ما وظيفة أعضاء جاكوبسون في الأفاعي؟', options: ['طحن الغذاء', 'الإحساس بالروائح وتتبع الفرائس في سقف الفم', 'تنظيم الطفو', 'إنتاج السم'], answer: 1, explain: 'أعضاء جاكوبسون أعضاء حسية في سقف الفم لتحليل الروائح.' },
+      { id: 'q35', lesson: 'reptiles', type: 'mcq', tag: 'مهم', q: 'أي غشاء في البيضة الرهلية يختص بتخزين الفضلات؟', options: ['الغشاء الرهلي', 'كيس المح', 'كيس الممبار', 'غشاء الكوريون'], answer: 2, explain: 'الرهلي للحماية، كيس المح للغذاء، كيس الممبار للفضلات، والكوريون لتبادل الغازات.' },
+      { id: 'q36', lesson: 'reptiles', type: 'tf', tag: 'مهم', q: 'تعتمد الزواحف في تكاثرها على الإخصاب الخارجي في البرك فقط.', answer: false, explain: 'خطأ؛ الإخصاب في الزواحف داخلي، وتضع بيوضاً رهلية محمية بقشرة.' },
+      { id: 'q37', lesson: 'reptiles', type: 'recall', tag: 'مهم', q: 'عدد أغشية البيضة الرهلية الأربعة مع وظيفة كل غشاء باختصار.', modelAnswer: 'الغشاء الرهلي (حماية)، كيس المح (غذاء)، كيس الممبار (فضلات)، غشاء الكوريون (تنفس/تبادل غازات).', explain: 'البيضة الرهلية مكّنت الزواحف من الاستقلال عن الماء في التكاثر.' },
+      { id: 'q38', lesson: 'reptiles', type: 'mcq', tag: 'مهم', q: 'ما المقصود بالسبات الشتوي في الزواحف؟', options: ['هجرة جماعية لمسافات طويلة', 'حالة خمول لتقليل الأيض في الظروف الباردة أو القاسية', 'تبديل القشور أسبوعياً', 'التنفس عبر الجلد'], answer: 1, explain: 'السبات الشتوي استجابة لخفض النشاط الأيضي وقت البرد أو شح الموارد.' },
+      { id: 'q39', lesson: 'reptiles', type: 'tf', tag: 'مهم', q: 'الجلد الجاف المغطى بالحراشف في الزواحف يقلل من فقدان الماء.', answer: true, explain: 'صحيح؛ ويساعد الانسلاخ على تجديد الغطاء مع النمو.' },
+
+      // 6. الطيور (7 أسئلة)
+      { id: 'q40', lesson: 'birds', type: 'mcq', tag: 'تحصيلي', q: 'ما الميزة الرئيسية التي توفرها الأكياس الهوائية في رئتي الطائر؟', options: ['تخزين البول', 'توفير تدفق هوائي مستمر أحادي الاتجاه عبر الرئتين', 'إفراز اللعاب', 'زيادة كثافة العظام'], answer: 1, explain: 'تضمن الأكياس الهوائية مرور هواء غني بالأكسجين باستمرار أثناء الشهيق والزفير.' },
+      { id: 'q41', lesson: 'birds', type: 'compare', tag: 'تحصيلي', q: 'قارن بين الحوصلة والقانصة في الجهاز الهضمي للطيور:', options: ['الحوصلة للتخزين والترطيب، والقانصة لطحن الغذاء', 'القانصة للتخزين، والحوصلة للطحن', 'كلاهما لإفراز العصارة الصفراوية', 'لا يوجد فرق بينهما'], answer: 0, explain: 'الحوصلة تخزن وترطّب الغذاء، بينما القانصة العضلية تطحنه.' },
+      { id: 'q42', lesson: 'birds', type: 'mcq', tag: 'مهم', q: 'ما نوع الريش المسؤول عن انسيابية الجسم وتوليد الرفع في الطيران؟', options: ['الريش الزغبي', 'الريش المحيطي (القلمي)', 'القشور الدرعية', 'الشعر العازل'], answer: 1, explain: 'الريش المحيطي (القلمي) يدعم الطيران، بينما الريش الزغبي للعزل الحراري.' },
+      { id: 'q43', lesson: 'birds', type: 'mcq', tag: 'مهم', q: 'ما سمة القلب والدورة الدموية في الطيور؟', options: ['حجرتان ومفردة', '3 حجرات ومزدوجة', '4 حجرات وفصل تام للدم (مزدوجة)', 'مفتوحة بدون أذينين'], answer: 2, explain: 'للقلب في الطيور 4 حجرات تمنع اختلاط الدم المؤكسج بغير المؤكسج.' },
+      { id: 'q44', lesson: 'birds', type: 'tf', tag: 'مهم', q: 'تمتلك الطيور عظاماً مجوفة ذات دعامات داخلية لتقليل الوزن ودعم الطيران.', answer: true, explain: 'صحيح؛ العظام المجوفة تجمع بين الخفة والقوة.' },
+      { id: 'q45', lesson: 'birds', type: 'tf', tag: 'تحصيلي', q: 'تمتلك معظم الطيور مثانة بولية كبيرة لتخزين الماء أثناء الطيران.', answer: false, explain: 'خطأ؛ تفتقر الطيور إلى المثانة البولية لتقليل وزن الجسم.' },
+      { id: 'q46', lesson: 'birds', type: 'recall', tag: 'مهم', q: 'كيف تحافظ الطيور على ثبات درجة حرارة أجسامها؟', modelAnswer: 'عبر توليد الحرارة داخلياً بالأيض المرتفع، والعزل بالريش (خاصة الزغبي)، والدورة الدموية المزدوجة ذات الفصل التام.', explain: 'الطيور من الحيوانات ثابتة درجة الحرارة.' },
+
+      // 7. خصائص الثدييات (9 أسئلة)
+      { id: 'q47', lesson: 'mammal-traits', type: 'mcq', tag: 'تحصيلي', q: 'ما العضلة المميزة للثدييات التي تشارك في عمليتي الشهيق والزفير؟', options: ['الحجاب الحاجز', 'المصفاة', 'الحوصلة', 'الغطاء الخيشومي'], answer: 0, explain: 'الحجاب الحاجز عضلة تفصل التجويف الصدري عن البطني وتساعد في التنفس.' },
+      { id: 'q48', lesson: 'mammal-traits', type: 'mcq', tag: 'مهم', q: 'ما الجزء المسؤول عن الذكاء والذاكرة واللغة في دماغ الثدييات؟', options: ['المخيخ فقط', 'قشرة المخ', 'النخاع المستطيل', 'الحبل الظهري'], answer: 1, explain: 'قشرة المخ متطورة جداً في الثدييات وترتبط بالذكاء والذاكرة واللغة.' },
+      { id: 'q49', lesson: 'mammal-traits', type: 'compare', tag: 'مهم', q: 'اربط وظيفة الشعر في الثدييات بالمثال الصحيح:', options: ['الدفاع: النيص | التواصل: الغزال ذو الذيل الأبيض | العزل والتخفي: ثعلب الثلج', 'الدفاع: الفقمة | التواصل: النيص', 'العزل: الخلد فقط', 'التخفي: الدولفين'], answer: 0, explain: 'يتنوع الشعر في الثدييات بين العزل والتخفي والدفاع والتواصل والإحساس.' },
+      { id: 'q50', lesson: 'mammal-traits', type: 'mcq', tag: 'مهم', q: 'بماذا تتميز معدة الثدييات المجترة (آكلات الأعشاب)؟', options: ['حجرة واحدة قصيرة', '4 حجرات ومعي أعور يحتوي بكتيريا لهضم السليلوز', 'عدم وجود أمعاء', 'معدة غضروفية'], answer: 1, explain: 'تساعد المعدة رباعية الحجرات والبكتيريا في هضم السليلوز النباتي.' },
+      { id: 'q51', lesson: 'mammal-traits', type: 'mcq', tag: 'مهم', q: 'ما الغدد التي تميز الثدييات وتفرز الحليب لإرضاع الصغار؟', options: ['الغدد العرقية', 'الغدد الثديية (اللبنية)', 'الغدد الرائحية', 'الغدد الدرقية'], answer: 1, explain: 'الغدد الثديية صفة مميزة لجميع الثدييات.' },
+      { id: 'q52', lesson: 'mammal-traits', type: 'tf', tag: 'مهم', q: 'تُعدّ الثدييات ثابتة درجة الحرارة ولها قلب من 4 حجرات ودورة دموية مزدوجة.', answer: true, explain: 'صحيح؛ الفصل التام للدم يدعم الأيض المرتفع وثبات الحرارة.' },
+      { id: 'q53', lesson: 'mammal-traits', type: 'recall', tag: 'مهم', q: 'عدد أنواع الأسنان الأربعة في الثدييات.', modelAnswer: 'القواطع، الأنياب، الضواحك، والأضراس (الطواحن).', explain: 'تتكيف الأسنان بحسب طبيعة الغذاء.' },
+      { id: 'q54', lesson: 'mammal-traits', type: 'mcq', tag: 'مهم', q: 'ما وظيفة الكليتين في الثدييات؟', options: ['إنتاج الريش', 'تحقيق الاتزان المائي والملحي وطرح الفضلات النيتروجينية', 'تضخيم الصوت', 'تخزين المح'], answer: 1, explain: 'الكليتان تنظمان الماء والأملاح والفضلات النيتروجينية (غالباً على هيئة يوريا).' },
+      { id: 'q55', lesson: 'mammal-traits', type: 'tf', tag: 'مهم', q: 'تقتصر حركة الثدييات على المشي والركض فقط.', answer: false, explain: 'خطأ؛ تتنوع حركتها بين الركض والقفز (الكنغر) والسباحة (الدولفين) والطيران (الخفاش).' },
+
+      // 8. تنوع الثدييات (9 أسئلة)
+      { id: 'q56', lesson: 'mammal-diversity', type: 'mcq', tag: 'تحصيلي', q: 'أي من الثدييات التالية يتكاثر بوضع البيض؟', options: ['الكنغر', 'الأبوسوم', 'منقار البط', 'الكوالا'], answer: 2, explain: 'منقار البط (وآكل النمل الشوكي) من الثدييات الأولية البيضية.' },
+      { id: 'q57', lesson: 'mammal-diversity', type: 'mcq', tag: 'تحصيلي', q: 'أي مجموعة من الثدييات تتميز بأقصر فترة حمل رحمي ويكتمل نمو صغارها في جراب؟', options: ['الأولية', 'الكيسية (الجرابية)', 'المشيمية', 'الرهلية'], answer: 1, explain: 'الثدييات الكيسية لها أقصر فترة حمل وتنتقل صغارها إلى الجراب.' },
+      { id: 'q58', lesson: 'mammal-diversity', type: 'compare', tag: 'تحصيلي', q: 'قارن بين مجموعات الثدييات الثلاث في التكاثر وفترة الحمل:', options: ['الأولية: بيض | الكيسية: جراب وحمل قصير | المشيمية: مشيمة وحمل أطول', 'المشيمية: بيض | الأولية: مشيمة', 'الكيسية: بيض بقشرة كلسية', 'جميعها تضع بيضاً'], answer: 0, explain: 'هذا التقسيم الثلاثي يمثل جوهر درس تنوع الثدييات.' },
+      { id: 'q59', lesson: 'mammal-diversity', type: 'tf', tag: 'مهم', q: 'تعيش أغلب الثدييات الكيسية في أستراليا، باستثناء الأبوسوم الموجود في أمريكا.', answer: true, explain: 'صحيح؛ التوزيع الجغرافي للثدييات الكيسية نقطة مهمة في الاختبارات.' },
+      { id: 'q60', lesson: 'mammal-diversity', type: 'mcq', tag: 'مهم', q: 'أي مما يلي يُعدّ من الثدييات الأولية (البيضية)؟', options: ['آكل النمل الشوكي', 'الكنغر', 'الحوت الأزرق', 'الخفاش'], answer: 0, explain: 'آكل النمل الشوكي ومنقار البط هما المثالان الرئيسيان للثدييات الأولية.' },
+      { id: 'q61', lesson: 'mammal-diversity', type: 'mcq', tag: 'مهم', q: 'كيف تتغذى أجنة الثدييات المشيمية داخل الرحم؟', options: ['عبر كيس المح فقط خارج الجسم', 'عبر المشيمة التي تربط الجنين بالأم', 'عبر المصفاة', 'بالتغذية الترشيحية'], answer: 1, explain: 'تؤمّن المشيمة تبادل الغذاء والغازات والفضلات بين الأم والجنين.' },
+      { id: 'q62', lesson: 'mammal-diversity', type: 'recall', tag: 'تحصيلي', q: 'ما الصفات التي تشترك فيها الثدييات الأولية مع الزواحف؟', modelAnswer: 'التكاثر بوضع البيض، وجود المذرق، وبعض خصائص عظام الكتف.', explain: 'تجمع الثدييات الأولية بين خصائص الزواحف وإرضاع الصغار بالحليب.' },
+      { id: 'q63', lesson: 'mammal-diversity', type: 'tf', tag: 'مهم', q: 'تُعدّ الثدييات المشيمية الأقل عدداً مقارنة بالأولية والكيسية.', answer: false, explain: 'خطأ؛ الثدييات المشيمية هي الأغلبية العظمى من الثدييات.' },
+      { id: 'q64', lesson: 'mammal-diversity', type: 'recall', tag: 'مهم', q: 'اذكر مثالاً واحداً لكل مجموعة من مجموعات الثدييات الثلاث.', modelAnswer: 'الأولية: منقار البط | الكيسية: الكنغر (أو الكوالا/الأبوسوم) | المشيمية: الإنسان (أو الخفاش/الحيتان).', explain: 'ربط كل مجموعة بمثال واضح يثبّت الحفظ السريع.' }
+    ];
+
+    const STORAGE_KEY = 'bio_exam_studio_v1';
+    const state = {
+      lesson: 'all',
+      type: 'all',
+      importantOnly: false,
+      reviewOnly: false,
+      search: '',
+      viewMode: 'all', // 'all' | 'step'
+      stepIndex: 0,
+      dark: false,
+      answers: {},       // { qId: optionIndex | boolean }
+      recallText: {},    // { qId: string }
+      recallShown: {},   // { qId: boolean }
+      selfEval: {}       // { qId: 'mastered' | 'review' }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved.dark !== undefined) state.dark = !!saved.dark;
+      if (saved.answers) state.answers = saved.answers;
+      if (saved.recallText) state.recallText = saved.recallText;
+      if (saved.recallShown) state.recallShown = saved.recallShown;
+      if (saved.selfEval) state.selfEval = saved.selfEval;
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          dark: state.dark,
+          answers: state.answers,
+          recallText: state.recallText,
+          recallShown: state.recallShown,
+          selfEval: state.selfEval
+        }));
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.firstElementChild.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 1900);
+    }
+
+    function isQuestionAnswered(q) {
+      if (q.type === 'recall') return !!state.selfEval[q.id];
+      return state.answers[q.id] !== undefined;
+    }
+
+    function isQuestionCorrect(q) {
+      if (q.type === 'recall') return state.selfEval[q.id] === 'mastered';
+      const val = state.answers[q.id];
+      if (val === undefined) return false;
+      return val === q.answer;
+    }
+
+    function needsReview(q) {
+      if (q.type === 'recall') return state.selfEval[q.id] === 'review';
+      return state.answers[q.id] !== undefined && state.answers[q.id] !== q.answer;
+    }
+
+    function getFilteredQuestions() {
+      const term = state.search.trim().toLowerCase();
+      return QUESTIONS.filter((q) => {
+        if (state.lesson !== 'all' && q.lesson !== state.lesson) return false;
+        if (state.type !== 'all' && q.type !== state.type) return false;
+        if (state.importantOnly && !['تحصيلي', 'مهم'].includes(q.tag)) return false;
+        if (state.reviewOnly && !needsReview(q)) return false;
+        if (term) {
+          const blob = `${q.q} ${q.explain} ${q.modelAnswer || ''} ${(q.options || []).join(' ')}`.toLowerCase();
+          if (!blob.includes(term)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getLessonName(lessonId) {
+      return LESSONS.find((l) => l.id === lessonId)?.label.replace(/^\d+\.\s*/, '') || lessonId;
+    }
+
+    function getTypeBadge(type) {
+      const map = {
+        mcq: 'اختيار من متعدد',
+        tf: 'صح أو خطأ',
+        compare: 'مقارنة / مطابقة',
+        recall: 'تثبيت الحفظ / مقالي'
+      };
+      return map[type] || type;
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const answered = QUESTIONS.filter(isQuestionAnswered).length;
+      const score = QUESTIONS.filter(isQuestionCorrect).length;
+      const reviewCount = QUESTIONS.filter(needsReview).length;
+      const pct = total ? Math.round((score / total) * 100) : 0;
+
+      document.getElementById('statScore').textContent = `${score} / ${total}`;
+      document.getElementById('statPercent').textContent = `${pct}%`;
+      document.getElementById('statAnswered').textContent = `${answered} / ${total}`;
+      document.getElementById('statReview').textContent = String(reviewCount);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function renderLessonChips() {
+      const wrap = document.getElementById('lessonChips');
+      wrap.innerHTML = LESSONS.map((l) => {
+        const active = state.lesson === l.id;
+        return `
+          <button type="button" data-lesson="${l.id}" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+            active
+              ? 'bg-teal-800 text-white shadow-sm'
+              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+          }">${l.label}</button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-lesson]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lesson = btn.dataset.lesson;
+          state.stepIndex = 0;
+          render();
+        });
+      });
+    }
+
+    function renderQuestionCard(q, index) {
+      const tagClass = q.tag === 'تحصيلي'
+        ? 'bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800'
+        : 'bg-teal-50 text-teal-900 border-teal-200 dark:bg-teal-950/60 dark:text-teal-200 dark:border-teal-800';
+
+      let bodyHtml = '';
+
+      if (q.type === 'mcq' || q.type === 'compare') {
+        const chosen = state.answers[q.id];
+        const hasAnswered = chosen !== undefined;
+        bodyHtml = `
+          <div class="mt-3.5 grid gap-2 sm:grid-cols-2">
+            ${q.options.map((opt, idx) => {
+              let cls = 'border-slate-300 bg-[#fbfaf6] text-slate-800 hover:border-teal-700 hover:bg-teal-50/40 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100';
+              if (hasAnswered) {
+                if (idx === q.answer) {
+                  cls = 'border-emerald-700 bg-emerald-700 text-white';
+                } else if (idx === chosen) {
+                  cls = 'border-rose-600 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
+                }
+              }
+              return `
+                <button type="button" data-qid="${q.id}" data-opt="${idx}" class="rounded-xl border px-3.5 py-2.5 text-right text-sm font-semibold transition ${cls}">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${hasAnswered ? `
+            <div class="mt-3 rounded-xl border p-3 text-xs leading-relaxed ${
+              chosen === q.answer
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100'
+                : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100'
+            }">
+              <span class="font-extrabold">${chosen === q.answer ? 'إجابة صحيحة!' : 'إجابة غير صحيحة —'}</span>
+              <span>${q.explain}</span>
+            </div>
+          ` : ''}
+        `;
+      } else if (q.type === 'tf') {
+        const chosen = state.answers[q.id];
+        const hasAnswered = chosen !== undefined;
+        const choices = [
+          { val: true, label: 'صح' },
+          { val: false, label: 'خطأ' }
+        ];
+        bodyHtml = `
+          <div class="mt-3.5 flex gap-2.5">
+            ${choices.map((c) => {
+              let cls = 'flex-1 rounded-xl border border-slate-300 bg-[#fbfaf6] py-2.5 text-sm font-bold text-slate-800 hover:border-teal-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100';
+              if (hasAnswered) {
+                if (c.val === q.answer) {
+                  cls = 'flex-1 rounded-xl border border-emerald-700 bg-emerald-700 py-2.5 text-sm font-bold text-white';
+                } else if (c.val === chosen) {
+                  cls = 'flex-1 rounded-xl border border-rose-600 bg-rose-50 py-2.5 text-sm font-bold text-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
+                }
+              }
+              return `<button type="button" data-qid="${q.id}" data-tf="${c.val}" class="${cls}">${c.label}</button>`;
+            }).join('')}
+          </div>
+          ${hasAnswered ? `
+            <div class="mt-3 rounded-xl border p-3 text-xs leading-relaxed ${
+              chosen === q.answer
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100'
+                : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100'
+            }">
+              <span class="font-extrabold">${chosen === q.answer ? 'أحسنت!' : 'انتبه —'}</span>
+              <span>${q.explain}</span>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        // recall / essay
+        const userTxt = state.recallText[q.id] || '';
+        const shown = !!state.recallShown[q.id];
+        const evalVal = state.selfEval[q.id];
+        bodyHtml = `
+          <div class="mt-3.5 space-y-2.5">
+            <textarea
+              data-recall="${q.id}"
+              rows="2"
+              placeholder="اكتب إجابتك هنا لتثبيت الحفظ..."
+              class="w-full rounded-xl border border-slate-300 bg-[#fbfaf6] p-3 text-sm text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            >${userTxt}</textarea>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" data-reveal="${q.id}" class="rounded-xl border border-teal-800 bg-white px-3.5 py-2 text-xs font-bold text-teal-900 transition hover:bg-teal-50 dark:border-teal-500 dark:bg-slate-800 dark:text-teal-300">
+                ${shown ? 'إخفاء النموذج' : 'تحقق وأظهر النموذج'}
+              </button>
+              <button type="button" data-eval="${q.id}" data-val="mastered" class="rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                evalVal === 'mastered' ? 'bg-emerald-700 text-white' : 'border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+              }">أتقنتها</button>
+              <button type="button" data-eval="${q.id}" data-val="review" class="rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                evalVal === 'review' ? 'bg-amber-600 text-white' : 'border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
+              }">أحتاج مراجعة</button>
+            </div>
+            ${shown ? `
+              <div class="rounded-xl border border-teal-200 bg-teal-50/70 p-3 text-xs leading-relaxed text-slate-800 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
+                <div class="font-extrabold text-teal-950 dark:text-teal-200">الإجابة النموذجية:</div>
+                <p class="mt-1">${q.modelAnswer}</p>
+                <p class="mt-1.5 text-slate-600 dark:text-slate-300">${q.explain}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <article class="question-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="rounded-lg bg-slate-900 px-2.5 py-0.5 font-display text-xs font-extrabold text-white dark:bg-slate-700">س${index + 1}</span>
+              <span class="rounded-lg border border-slate-200 bg-[#f5f4ef] px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">${getLessonName(q.lesson)}</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">${getTypeBadge(q.type)}</span>
+            </div>
+            <span class="rounded-lg border px-2.5 py-0.5 text-[11px] font-extrabold ${tagClass}">[${q.tag}]</span>
+          </div>
+          <h2 class="mt-3 font-display text-base font-extrabold leading-relaxed text-slate-900 dark:text-white sm:text-lg">${q.q}</h2>
+          ${bodyHtml}
+        </article>
+      `;
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.dark);
+      document.getElementById('themeToggleBtn').textContent = state.dark ? 'الوضع النهاري' : 'الوضع الليلي';
+    }
+
+    function render() {
+      applyTheme();
+      updateStats();
+      renderLessonChips();
+
+      const filtered = getFilteredQuestions();
+      const container = document.getElementById('questionsContainer');
+      const summary = document.getElementById('resultsSummary');
+      const stepNav = document.getElementById('stepNav');
+
+      document.getElementById('importantOnlyBtn').setAttribute('aria-pressed', String(state.importantOnly));
+      document.getElementById('importantOnlyBtn').className = state.importantOnly
+        ? 'rounded-xl border border-amber-600 bg-amber-600 px-3 py-2 text-xs font-bold text-white'
+        : 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200';
+
+      document.getElementById('reviewOnlyBtn').setAttribute('aria-pressed', String(state.reviewOnly));
+      document.getElementById('reviewOnlyBtn').className = state.reviewOnly
+        ? 'rounded-xl border border-rose-700 bg-rose-700 px-3 py-2 text-xs font-bold text-white'
+        : 'rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900 transition hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200';
+
+      document.getElementById('modeAllBtn').className = state.viewMode === 'all'
+        ? 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white dark:bg-teal-700'
+        : 'rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200';
+      document.getElementById('modeStepBtn').className = state.viewMode === 'step'
+        ? 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white dark:bg-teal-700'
+        : 'rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200';
+
+      if (!filtered.length) {
+        summary.textContent = 'لا توجد أسئلة مطابقة للفلاتر الحالية.';
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
+            <p class="font-display text-base font-bold text-slate-700 dark:text-slate-200">جرّب إزالة أحد الفلاتر أو تغيير كلمة البحث.</p>
+          </div>
+        `;
+        stepNav.classList.add('hidden');
+        return;
+      }
+
+      summary.textContent = `عدد الأسئلة المعروضة: ${filtered.length} من أصل ${QUESTIONS.length}`;
+
+      if (state.viewMode === 'step') {
+        if (state.stepIndex >= filtered.length) state.stepIndex = 0;
+        const item = filtered[state.stepIndex];
+        container.innerHTML = renderQuestionCard(item, state.stepIndex);
+        stepNav.classList.remove('hidden');
+        stepNav.classList.add('flex');
+        document.getElementById('stepCounter').textContent = `سؤال ${state.stepIndex + 1} من ${filtered.length}`;
+        document.getElementById('prevQBtn').disabled = state.stepIndex === 0;
+        document.getElementById('nextQBtn').disabled = state.stepIndex === filtered.length - 1;
+      } else {
+        container.innerHTML = filtered.map((q, idx) => renderQuestionCard(q, idx)).join('');
+        stepNav.classList.add('hidden');
+        stepNav.classList.remove('flex');
+      }
+
+      // ربط الأحداث داخل البطاقات
+      container.querySelectorAll('[data-opt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.answers[btn.dataset.qid] = Number(btn.dataset.opt);
+          saveState();
+          render();
+        });
+      });
+
+      container.querySelectorAll('[data-tf]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.answers[btn.dataset.qid] = btn.dataset.tf === 'true';
+          saveState();
+          render();
+        });
+      });
+
+      container.querySelectorAll('[data-recall]').forEach((ta) => {
+        ta.addEventListener('input', (e) => {
+          state.recallText[e.target.dataset.recall] = e.target.value;
+          saveState();
+        });
+      });
+
+      container.querySelectorAll('[data-reveal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.reveal;
+          state.recallShown[id] = !state.recallShown[id];
+          saveState();
+          render();
+        });
+      });
+
+      container.querySelectorAll('[data-eval]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.eval;
+          state.selfEval[id] = btn.dataset.val;
+          state.recallShown[id] = true;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    // أحداث الشريط العلوي والفلاتر
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.dark = !state.dark;
+      saveState();
+      render();
+    });
+
+    document.getElementById('printResultBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      state.answers = {};
+      state.recallText = {};
+      state.recallShown = {};
+      state.selfEval = {};
+      state.stepIndex = 0;
+      saveState();
+      render();
+      showToast('تمت إعادة ضبط جميع الإجابات والدرجات');
+    });
+
+    document.getElementById('typeFilter').addEventListener('change', (e) => {
+      state.type = e.target.value;
+      state.stepIndex = 0;
+      render();
+    });
+
+    document.getElementById('importantOnlyBtn').addEventListener('click', () => {
+      state.importantOnly = !state.importantOnly;
+      state.stepIndex = 0;
+      render();
+    });
+
+    document.getElementById('reviewOnlyBtn').addEventListener('click', () => {
+      state.reviewOnly = !state.reviewOnly;
+      state.stepIndex = 0;
+      render();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      state.stepIndex = 0;
+      render();
+    });
+
+    document.getElementById('modeAllBtn').addEventListener('click', () => {
+      state.viewMode = 'all';
+      render();
+    });
+
+    document.getElementById('modeStepBtn').addEventListener('click', () => {
+      state.viewMode = 'step';
+      state.stepIndex = 0;
+      render();
+    });
+
+    document.getElementById('prevQBtn').addEventListener('click', () => {
+      if (state.stepIndex > 0) {
+        state.stepIndex -= 1;
+        render();
+      }
+    });
+
+    document.getElementById('nextQBtn').addEventListener('click', () => {
+      const len = getFilteredQuestions().length;
+      if (state.stepIndex < len - 1) {
+        state.stepIndex += 1;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
